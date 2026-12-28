@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DnB MIDI Vault v2 — 192 Batidas Drum &amp; Bass</title>
+  <meta name="description" content="Banco interativo com 192 batidas MIDI Drum &amp; Bass únicas em 12 subgêneros, sequencer 32 steps em tempo real, 4 drum kits pré-renderizados e exportação .mid/.zip." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">DnB</div>
+        <div>
+          <h1>DnB MIDI Vault <span style="color:var(--accent)">v2</span></h1>
+          <div class="brand-meta">
+            <span class="dot-live"></span>
+            <span>192 batidas únicas · 12 subgêneros ·</span>
+            <span id="engineStatus">Pronto (OfflineAudio)</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="shortcutsBtn" class="btn btn-ghost" type="button" title="Atalhos (?)">? Atalhos</button>
+        <button id="exportFilteredBtn" class="btn" type="button">Exportar Filtro (.zip)</button>
+        <button id="exportAllBtn" class="btn btn-accent" type="button">Baixar Todas 192 (.zip)</button>
+      </div>
+    </header>
+
+    <!-- HERO: MASTER PLAYER & SEQUENCER 32 STEPS -->
+    <main class="studio-deck" aria-label="Player e Sequenciador Principal">
+      <section class="player-row">
+        <div class="transport-group">
+          <button id="prevBeatBtn" class="btn btn-icon" type="button" title="Batida anterior (←)">◀</button>
+          <button id="playMasterBtn" class="btn-play-master" type="button" title="Play / Stop (Espaço)" aria-label="Reproduzir ou parar">
+            <svg id="playMasterIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.5v15l13-7.5z"/>
+            </svg>
+          </button>
+          <button id="nextBeatBtn" class="btn btn-icon" type="button" title="Próxima batida (→)">▶</button>
+        </div>
+
+        <div class="now-playing">
+          <div class="now-playing-top">
+            <span id="beatIdBadge" class="beat-id-badge">#001</span>
+            <span id="subgenreBadge" class="subgenre-pill">Classic Two-Step</span>
+          </div>
+          <h2 id="beatTitle" class="beat-title">London Foundation</h2>
+        </div>
+
+        <div class="controls-cluster">
+          <div class="param-box">
+            <div class="param-label"><span>BPM</span><button id="tapTempoBtn" type="button" style="background:none;border:none;color:var(--accent);font-size:10px;font-weight:700;cursor:pointer;padding:0">TAP</button></div>
+            <div class="param-inline">
+              <input id="bpmSlider" type="range" min="120" max="210" value="172" aria-label="BPM Slider" />
+              <input id="bpmInput" class="bpm-input" type="number" min="120" max="210" value="172" aria-label="BPM" />
+            </div>
+          </div>
+
+          <div class="param-box">
+            <div class="param-label"><span>Swing</span><strong id="swingVal">6%</strong></div>
+            <input id="swingSlider" type="range" min="0" max="40" value="6" aria-label="Swing" />
+          </div>
+
+          <div class="param-box">
+            <div class="param-label"><span>Drum Kit</span></div>
+            <select id="kitSelect" class="ctrl-select" aria-label="Selecionar Drum Kit"></select>
+          </div>
+
+          <div class="param-box">
+            <div class="param-label"><span>Volume</span><strong id="volVal">85%</strong></div>
+            <input id="volSlider" type="range" min="0" max="100" value="85" aria-label="Volume Master" />
+          </div>
+        </div>
+
+        <div class="deck-actions">
+          <button id="humanizeBtn" class="btn btn-sm" type="button" title="Variação sutil de velocity e timing ao exportar MIDI">Humanize</button>
+          <button id="loopLenBtn" class="btn btn-sm" type="button" title="Alternar loop 16 ou 32 steps">32 Steps</button>
+          <button id="undoBtn" class="btn btn-sm" type="button" title="Desfazer edição">Desfazer</button>
+          <button id="mutateBtn" class="btn btn-sm" type="button" title="Gerar variação mantendo o groove (M)">Variar</button>
+          <button id="clearBtn" class="btn btn-sm" type="button" title="Limpar grade">Limpar</button>
+          <button id="resetBtn" class="btn btn-sm" type="button" title="Restaurar padrão original">Original</button>
+          <button id="favMasterBtn" class="btn btn-icon" type="button" title="Favoritar (F)">★</button>
+          <button id="downloadMidiBtn" class="btn btn-primary" type="button" title="Baixar arquivo MIDI atual (D)">↓ Baixar .mid</button>
+        </div>
+      </section>
+
+      <section class="sequencer-wrap" aria-label="Grade de Bateria 32 Steps">
+        <div class="sequencer-inner">
+          <div class="seq-bar-labels">
+            <div></div>
+            <div class="bar-tag">Compasso 1 · Steps 01–16</div>
+            <div class="bar-tag bar-2">Compasso 2 · Steps 17–32 (Virada)</div>
+          </div>
+          <div id="seqHeader" class="seq-header"></div>
+          <div id="seqRows"></div>
+        </div>
+      </section>
+
+      <div class="seq-footer">
+        <div class="vel-legend">
+          <span>Clique: liga/desliga · Arraste: pinta · Shift+Clique: Ghost/Normal/Accent · Botão direito: Ghost</span>
+          <span class="vel-chip"><i class="vel-swatch g"></i>Ghost</span>
+          <span class="vel-chip"><i class="vel-swatch n"></i>Normal</span>
+          <span class="vel-chip"><i class="vel-swatch a"></i>Accent</span>
+        </div>
+        <div id="densityMeta" style="font-family:var(--font-mono)"></div>
+      </div>
+    </main>
+
+    <!-- COMPACT LIBRARY (192 BEATS) -->
+    <section class="library-section" aria-label="Biblioteca de 192 Batidas">
+      <div class="lib-toolbar">
+        <div class="lib-title-row">
+          <h2>Biblioteca Compacta</h2>
+          <span id="visibleCount" class="lib-count">192 / 192</span>
+        </div>
+        <div class="lib-controls">
+          <input id="searchInput" class="search-input" type="search" placeholder="Buscar nome, #id, subgênero, tag..." aria-label="Buscar batidas" />
+          <select id="sortSelect" class="ctrl-select" aria-label="Ordenar batidas">
+            <option value="id">Ordem: #ID</option>
+            <option value="name">Ordem: Nome</option>
+            <option value="bpm">Ordem: BPM</option>
+            <option value="density">Ordem: Densidade</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Modo de visualização">
+            <button id="viewCardsBtn" type="button" class="is-active">Mini Cards</button>
+            <button id="viewListBtn" type="button">Lista</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="filterPills" class="pill-strip"></div>
+      <div id="beatsContainer" class="beats-container view-cards"></div>
+    </section>
+  </div>
+
+  <!-- SHORTCUTS MODAL -->
+  <div id="shortcutsModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+      <h3 id="scTitle">Atalhos de Teclado</h3>
+      <div class="shortcut-list">
+        <kbd>Espaço</kbd><span>Play / Stop do player</span>
+        <kbd>← / →</kbd><span>Batida anterior / próxima</span>
+        <kbd>D</kbd><span>Baixar batida atual (.mid)</span>
+        <kbd>F</kbd><span>Favoritar / desfavoritar</span>
+        <kbd>M</kbd><span>Variar groove (Mutate)</span>
+        <kbd>Shift + Clique</kbd><span>Alternar Ghost / Normal / Accent</span>
+        <kbd>Botão direito</kbd><span>Alternar nota Ghost</span>
+        <kbd>?</kbd><span>Abrir / fechar este guia</span>
+      </div>
+      <button id="closeShortcutsBtn" class="btn btn-primary" type="button" style="width:100%">Fechar</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/patterns.js"></script>
+  <script src="js/midi-zip.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

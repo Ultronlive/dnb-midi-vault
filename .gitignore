@@ -1,0 +1,19 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node / Build (caso evolua o projeto)
+node_modules/
+npm-debug.log*
+dist/
+
+# Logs e temporários
+*.log
+*.tmp
